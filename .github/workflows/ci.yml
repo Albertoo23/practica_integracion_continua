@@ -20,3 +20,11 @@ jobs:
         run: |
           mkdir compilados
           javac -d compilados fuentes/com/iescastelar/*.java
+
+      - name: Descargar Checkstyle
+        run: |
+          curl -L -o checkstyle.jar \
+            https://github.com/checkstyle/checkstyle/releases/download/checkstyle-14.5.0/checkstyle-14.5.0-all.jar
+
+      - name: Ejecutar Checkstyle
+        run: java -jar checkstyle.jar -c /google_checks.xml fuentes/

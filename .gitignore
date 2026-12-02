@@ -1,3 +1,4 @@
 compilados/
 *.class
 *.swp
+checkstyle-14.5.0-all.jar
