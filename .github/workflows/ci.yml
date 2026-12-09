@@ -29,11 +29,29 @@ jobs:
       - name: Ejecutar Checkstyle
         run: java -jar checkstyle.jar -c /google_checks.xml fuentes/
 
+      - name: Descargar JUnit
+        run: |
+          curl -L -o junit.jar \
+            https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/6.1.2/junit-platform-console-standalone-6.1.2.jar
+
+      - name: Compilar pruebas
+        run: |
+          mkdir compilados_test
+          javac -d compilados_test -cp compilados:junit.jar pruebas/com/iescastelar/*.java
+
+      - name: Ejecutar pruebas
+        run: |
+          java -jar junit.jar execute \
+            --class-path compilados:compilados_test \
+            --scan-class-path compilados_test
+
       - name: Descargar SpotBugs
+        if: always()
         run: |
           curl -L -o spotbugs.zip \
             https://github.com/spotbugs/spotbugs/releases/download/4.9.8/spotbugs-4.9.8.zip
           unzip -q spotbugs.zip
 
       - name: Ejecutar SpotBugs
+        if: always()
         run: spotbugs-4.9.8/bin/spotbugs -textui -exitcode compilados
