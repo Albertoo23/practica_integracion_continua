@@ -2,6 +2,17 @@ name: Flujo de práctica de IC
 
 on: push
 
+# Permisos necesarios para desplegar en GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Evita despliegues concurrentes
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
 jobs:
   compilar:
     runs-on: ubuntu-latest
@@ -55,3 +66,28 @@ jobs:
       - name: Ejecutar SpotBugs
         if: always()
         run: spotbugs-4.9.8/bin/spotbugs -textui -exitcode compilados
+
+      # ===== GENERAR DOCUMENTACIÓN =====
+      - name: Generar documentación con javadoc
+        run: |
+          mkdir -p docs
+          javadoc -d docs -sourcepath fuentes -subpackages com.iescastelar
+
+      # ===== SUBIR ARTEFACTO DE PÁGINAS =====
+      - name: Subir artefacto de GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          name: github-pages
+          path: docs
+
+  # ===== JOB DE DESPLIEGUE =====
+  desplegar:
+    needs: compilar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Desplegar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
