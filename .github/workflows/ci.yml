@@ -28,3 +28,12 @@ jobs:
 
       - name: Ejecutar Checkstyle
         run: java -jar checkstyle.jar -c /google_checks.xml fuentes/
+
+      - name: Descargar SpotBugs
+        run: |
+          curl -L -o spotbugs.zip \
+            https://github.com/spotbugs/spotbugs/releases/download/4.9.8/spotbugs-4.9.8.zip
+          unzip -q spotbugs.zip
+
+      - name: Ejecutar SpotBugs
+        run: spotbugs-4.9.8/bin/spotbugs -textui -exitcode compilados
